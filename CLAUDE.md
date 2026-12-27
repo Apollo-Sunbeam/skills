@@ -138,8 +138,7 @@ a glossary of domain terms (Issue tracker, Issue, Triage role) with "avoid" syno
   - `bash scripts/list-skills.sh` — print the path to every `SKILL.md` in the repo.
   - `bash scripts/link-skills.sh` — symlink every skill into the local harness skill
     directories (`~/.claude/skills`, `~/.agents/skills`); a `git pull` then keeps installed
-    skills current. (On this fork's machines, the daily *copy*-based auto-sync is the
-    distribution mechanism instead — see below.)
+    skills current. See the distribution notes below.
 - **No automated tests** — validation is manual. When you change skills, the key checks are
   consistency-based: are the lists (plugin.json, root README, bucket READMEs, ask-matt) in
   sync, and do all skill-name links resolve to a real `SKILL.md`?
@@ -152,10 +151,17 @@ a glossary of domain terms (Issue tracker, Issue, Triage role) with "avoid" syno
 
 ## Fork-specific conventions
 
-This fork is the **source of truth for the skills installed on the owner's machines**: a daily
-job flattens `skills/{engineering,misc,personal,productivity}/*` (directories only; `deprecated/`
-and `in-progress/` excluded) into `~/.claude/skills` on both the LXC and the laptop. Merge to
-`main` = deployed on the next sync run.
+This fork's `main` publishes the skill sources and plugin manifest. A merge here does
+not prove installation. The estate's skill-sync tool checks a separately approved
+snapshot from `ha_claude/main` under `.agents/skills` and `.claude/skills`. This fork
+groups packages under `skills/<bucket>/<name>`, so passing this checkout as
+`--repo` would check the wrong layout.
+
+For an estate rollout, review the pinned source revision through the approved library
+process. Check CT102's release receipt first, then compare the Mac when available
+with `python3 -IB skill_sync.py check --all` from the installed skill's scripts directory.
+Check client receipts for the same release separately. File parity alone cannot
+establish discovery or invocation. Avoid bulk linking over locally edited skills.
 
 - **Fork extras — never delete when merging upstream:** `skills/engineering/zoom-out`,
   `skills/productivity/caveman` (both removed upstream in v1.0.0),
