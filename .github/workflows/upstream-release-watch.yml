@@ -36,7 +36,7 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Checkout fork
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
 
@@ -124,6 +124,7 @@ jobs:
           echo "age_days=$age_days" >> "$GITHUB_OUTPUT"
           base=$(git merge-base HEAD upstream/main)
           echo "compare_url=https://github.com/$UPSTREAM/compare/${base:0:12}...main" >> "$GITHUB_OUTPUT"
+          # Bound git directly. A downstream head can trigger SIGPIPE (141) under pipefail.
           git log --oneline -n 20 HEAD..upstream/main > /tmp/drift-commits.txt
           if [ "$count" -ge "$DRIFT_COMMITS" ] || [ "$age_days" -ge "$DRIFT_DAYS" ]; then
             echo "over=1" >> "$GITHUB_OUTPUT"
